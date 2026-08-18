@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <meta name="description" content="ניהול מטרות יומיות פשוט ונוח">
+  <title>המטרות שלי</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #171923;
+      --muted: #697386;
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --danger: #ef4444;
+      --border: #e6e9f0;
+      --success: #16a34a;
+      --shadow: 0 10px 30px rgba(20, 25, 45, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      width: min(720px, 100%);
+      margin: 0 auto;
+      padding: 22px 16px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 7vw, 34px);
+      letter-spacing: -.5px;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .new-day {
+      background: var(--danger);
+      color: white;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .form {
+      display: grid;
+      grid-template-columns: 125px 1fr auto;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      border-radius: 12px;
+      padding: 12px 13px;
+      color: var(--text);
+      outline: none;
+      min-width: 0;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+
+    input[type="time"] {
+      direction: ltr;
+      text-align: center;
+    }
+
+    .add {
+      background: var(--primary);
+      color: white;
+      padding: 0 17px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .add:hover { background: var(--primary-dark); }
+
+    .notice-status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .notice-status.ok {
+      background: #ecfdf3;
+      color: #166534;
+    }
+
+    .notice-status.warn {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-title h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .goals {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #fff;
+      transition: .2s ease;
+    }
+
+    .goal.done {
+      background: #f8fafc;
+      opacity: .72;
+    }
+
+    .goal.done .goal-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .goal.past {
+      border-right: 4px solid #f59e0b;
+    }
+
+    .goal.current {
+      border-right: 4px solid var(--primary);
+      box-shadow: 0 4px 16px rgba(99,102,241,.12);
+    }
+
+    .check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: white;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex: none;
+    }
+
+    .goal.done .check {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .goal-time {
+      font-weight: 800;
+      font-size: 16px;
+      direction: ltr;
+      text-align: center;
+      min-width: 54px;
+    }
+
+    .goal-text {
+      font-size: 16px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .delete {
+      color: var(--danger);
+      background: transparent;
+      font-size: 20px;
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+
+    .delete:hover { background: #fef2f2; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 35px 10px;
+    }
+
+    .tip {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .app { padding: 15px 12px 30px; }
+      header { align-items: flex-start; }
+      .new-day { font-size: 13px; padding: 10px 11px; }
+      .card { padding: 14px; border-radius: 17px; }
+      .form {
+        grid-template-columns: 100px 1fr;
+      }
+      .add {
+        grid-column: 1 / -1;
+        min-height: 46px;
+      }
+      .goal {
+        grid-template-columns: auto 1fr auto;
+      }
+      .goal-time {
+        min-width: 48px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>🎯 המטרות שלי</h1>
+        <div id="date" class="date"></div>
+      </div>
+      <button id="newDayBtn" class="new-day">התחל יום חדש</button>
+    </header>
+
+    <section class="card">
+      <form id="goalForm" class="form">
+        <input id="timeInput" type="time" required aria-label="שעת המטרה">
+        <input id="goalInput" type="text" maxlength="120" placeholder="מה המטרה שלך?" required autocomplete="off">
+        <button class="add" type="submit">+ הוסף מטרה</button>
+      </form>
+
+      <div id="notificationStatus" class="notice-status">
+        כדי לקבל תזכורות, יש לאשר התראות בדפדפן.
+      </div>
+
+      <div class="tip">
+        התזכורת תופעל בשעה שנקבעה כאשר הדף פתוח/פעיל. בדפדפנים ובטלפונים יש מגבלות על JavaScript שרץ ברקע, ולכן אתר HTML יחיד אינו יכול להבטיח התראה מדויקת כשהדף נסגר לחלוטין.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <h2>המטרות של היום</h2>
+        <span id="count" class="count"></span>
+      </div>
+      <div id="goals" class="goals"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "daily_goals_v1";
+    const NOTIFIED_KEY = "daily_goals_notified_v1";
+
+    let goals = loadGoals();
+    let notified = loadNotified();
+
+    const form = document.getElementById("goalForm");
+    const timeInput = document.getElementById("timeInput");
+    const goalInput = document.getElementById("goalInput");
+    const goalsEl = document.getElementById("goals");
+    const countEl = document.getElementById("count");
+    const dateEl = document.getElementById("date");
+    const statusEl = document.getElementById("notificationStatus");
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function loadGoals() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!data || data.date !== todayKey()) return [];
+        return Array.isArray(data.goals) ? data.goals : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveGoals() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        date: todayKey(),
+        goals
+      }));
+    }
+
+    function loadNotified() {
+      try {
+        const data = JSON.parse(localStorage.getItem(NOTIFIED_KEY));
+        if (!data || data.date !== todayKey()) return {};
+        return data.ids || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveNotified() {
+      localStorage.setItem(NOTIFIED_KEY, JSON.stringify({
+        date: todayKey(),
+        ids: notified
+      }));
+    }
+
+    function updateDate() {
+      dateEl.textContent = new Intl.DateTimeFormat("he-IL", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(new Date());
+    }
+
+    function render() {
+      updateDate();
+
+      const sorted = [...goals].sort((a,b) => a.time.localeCompare(b.time));
+      const completed = goals.filter(g => g.done).length;
+      countEl.textContent = `${completed}/${goals.length} הושלמו`;
+
+      if (!sorted.length) {
+        goalsEl.innerHTML = '<div class="empty">עדיין אין מטרות להיום.<br>הוסף את המטרה הראשונה שלך למעלה 👆</div>';
+        return;
+      }
+
+      goalsEl.innerHTML = sorted.map(goal => {
+        const statusClass = getStatusClass(goal);
+        return `
+          <div class="goal ${goal.done ? "done" : ""} ${statusClass}">
+            <button class="check" data-action="toggle" data-id="${escapeHtml(goal.id)}" aria-label="סמן כהושלם">
+              ${goal.done ? "✓" : ""}
+            </button>
+            <div class="goal-time">${escapeHtml(goal.time)}</div>
+            <div class="goal-text">${escapeHtml(goal.text)}</div>
+            <button class="delete" data-action="delete" data-id="${escapeHtml(goal.id)}" aria-label="מחק מטרה">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getStatusClass(goal) {
+      if (goal.done) return "";
+      const now = new Date();
+      const [h,m] = goal.time.split(":").map(Number);
+      const target = new Date();
+      target.setHours(h,m,0,0);
+      const diff = target - now;
+      if (Math.abs(diff) <= 60 * 1000) return "current";
+      if (diff < 0) return "past";
+      return "";
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const time = timeInput.value;
+      const text = goalInput.value.trim();
+      if (!time || !text) return;
+
+      goals.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(),
+        time,
+        text,
+        done: false
+      });
+
+      saveGoals();
+      render();
+      goalInput.value = "";
+      timeInput.focus();
+
+      await requestNotificationPermission();
+    });
+
+    goalsEl.addEventListener("click", (e) => {
+      const button = e.target.closest("button[data-action]");
+      if (!button) return;
+
+      const id = button.dataset.id;
+      const index = goals.findIndex(g => g.id === id);
+      if (index === -1) return;
+
+      if (button.dataset.action === "toggle") {
+        goals[index].done = !goals[index].done;
+      } else if (button.dataset.action === "delete") {
+        goals.splice(index, 1);
+        delete notified[id];
+        saveNotified();
+      }
+
+      saveGoals();
+      render();
+    });
+
+    document.getElementById("newDayBtn").addEventListener("click", () => {
+      const ok = confirm("להתחיל יום חדש? כל המטרות של היום יימחקו.");
+      if (!ok) return;
+
+      goals = [];
+      notified = {};
+      saveGoals();
+      saveNotified();
+      render();
+    });
+
+    async function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        statusEl.className = "notice-status warn";
+        statusEl.textContent = "הדפדפן שלך לא תומך ב-Web Notifications.";
+        return false;
+      }
+
+      if (Notification.permission === "granted") {
+        setNotificationStatus();
+        return true;
+      }
+
+      if (Notification.permission === "denied") {
+        setNotificationStatus();
+        return false;
+      }
+
+      try {
+        const permission = await Notification.requestPermission();
+        setNotificationStatus();
+        return permission === "granted";
+      } catch {
+        setNotificationStatus();
+        return false;
+      }
+    }
+
+    function setNotificationStatus() {
+      if (!("Notification" in window)) return;
+
+      if (Notification.permission === "granted") {
+        statusEl.className = "notice-status ok";
+        statusEl.textContent = "✓ ההתראות מאושרות. התזכורות יופעלו בשעה שנקבעה.";
+      } else if (Notification.permission === "denied") {
+        statusEl.className = "notice-status warn";
+        statusEl.textContent = "ההתראות חסומות. יש לאפשר אותן בהגדרות הדפדפן כדי לקבל תזכורות.";
+      } else {
+        statusEl.className = "notice-status";
+        statusEl.textContent = "כדי לקבל תזכורות, יש לאשר התראות בדפדפן.";
+      }
+    }
+
+    function checkReminders() {
+      const now = new Date();
+      const currentHour = String(now.getHours()).padStart(2,"0");
+      const currentMinute = String(now.getMinutes()).padStart(2,"0");
+      const currentTime = `${currentHour}:${currentMinute}`;
+
+      goals.forEach(goal => {
+        if (goal.done || notified[goal.id] || goal.time !== currentTime) return;
+
+        notified[goal.id] = true;
+        saveNotified();
+
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            const notification = new Notification("🎯 הגיע הזמן למטרה שלך!", {
+              body: `${goal.time} — ${goal.text}`,
+              tag: "goal-" + goal.id,
+              renotify: true
+            });
+
+            notification.onclick = () => {
+              window.focus();
+              notification.close();
+            };
+          } catch {
+            // חלק מהדפדפנים מגבילים new Notification; אין פעולה נוספת.
+          }
+        }
+      });
+    }
+
+    // בדיקה בכל שנייה כדי לצמצם סטייה סביב הדקה שנקבעה.
+    setInterval(checkReminders, 1000);
+
+    // אם הדף חוזר מהקפאה/רקע, בדוק מיד.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        checkReminders();
+        render();
+      }
+    });
+
+    // אם התאריך התחלף כשהדף נשאר פתוח.
+    setInterval(() => {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          const data = JSON.parse(stored);
+          if (data.date !== todayKey()) {
+            goals = [];
+            notified = {};
+            saveGoals();
+            saveNotified();
+            render();
+          }
+        } catch {}
+      }
+    }, 10000);
+
+    updateDate();
+    setNotificationStatus();
+    render();
+
+    // Register the PWA service worker when served from HTTPS or localhost.
+    if ("serviceWorker" in navigator &&
+        (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(err => {
+          console.warn("Service Worker registration failed:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
